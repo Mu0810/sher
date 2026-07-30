@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="hi" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>दीवान-ए-जॉन · जॉन एलिया</title>
+<meta name="description" content="जॉन एलिया का कलाम — ग़ज़लें, नज़्में और शेर। An animated diwan of Jaun Elia's poetry.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Tiro+Devanagari+Hindi:ital@0;1&family=Mukta:wght@200;300;400;600;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/animate.css">
+</head>
+<body>
+
+<!-- ══════════════ ambient layers ══════════════ -->
+<canvas id="ink-canvas" aria-hidden="true"></canvas>
+<div class="veil-grain" aria-hidden="true"></div>
+<div class="veil-vignette" aria-hidden="true"></div>
+<div class="spotlight" id="spotlight" aria-hidden="true"></div>
+
+<!-- ══════════════ preloader ══════════════ -->
+<div id="loader" class="loader">
+  <div class="loader__ink"></div>
+  <div class="loader__center">
+    <div class="loader__name" aria-hidden="true">
+      <span>जॉ</span><span>न</span><span class="sp">&nbsp;</span><span>ए</span><span>लि</span><span>या</span>
+    </div>
+    <p class="loader__line">कोई दम भी मैं कब अंदर रहा हूँ</p>
+    <div class="loader__bar"><i id="loader-bar"></i></div>
+    <div class="loader__pct"><span id="loader-pct">0</span>%</div>
+  </div>
+  <div class="loader__curtain l"></div>
+  <div class="loader__curtain r"></div>
+</div>
+
+<!-- ══════════════ cursor ══════════════ -->
+<div class="cursor" id="cursor" aria-hidden="true"><span></span></div>
+<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+
+<!-- ══════════════ scroll progress ══════════════ -->
+<div class="scrollbar" aria-hidden="true"><i id="scrollbar-fill"></i></div>
+
+<!-- ══════════════ nav ══════════════ -->
+<header class="nav" id="nav">
+  <a href="#hero" class="nav__brand" data-cursor="link">
+    <span class="nav__glyph">ज</span>
+    <span class="nav__brandtext">दीवान-ए-जॉन</span>
+  </a>
+  <nav class="nav__links">
+    <a href="#diwan" data-cursor="link"><em>01</em> दीवान</a>
+    <a href="#mehfil" data-cursor="link"><em>02</em> महफ़िल</a>
+    <a href="#zaat" data-cursor="link"><em>03</em> ज़ात</a>
+  </nav>
+  <div class="nav__tools">
+    <button class="iconbtn" id="shuffle-btn" title="कोई भी शेर" data-cursor="btn" aria-label="random sher">
+      <svg viewBox="0 0 24 24"><path d="M4 7h4l3 4M20 7h-4l-9 10H4M20 17h-4l-2-2.5M17 4l3 3-3 3M17 14l3 3-3 3"/></svg>
+    </button>
+    <button class="iconbtn" id="theme-btn" title="रौशनी बदलें" data-cursor="btn" aria-label="toggle theme">
+      <svg class="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+
+<!-- ══════════════ hero ══════════════ -->
+<section class="hero" id="hero">
+  <div class="hero__moon" data-parallax="-0.18" aria-hidden="true"></div>
+  <div class="hero__glow" aria-hidden="true"></div>
+
+  <div class="hero__inner">
+    <p class="hero__eyebrow reveal" data-reveal="up">
+      <span class="rule"></span> अमरोहा · कराची · १९३१—२००२
+    </p>
+
+    <h1 class="hero__title" id="hero-title" aria-label="जॉन एलिया">
+      <span class="line" data-text="जॉन"></span>
+      <span class="line ital" data-text="एलिया"></span>
+    </h1>
+
+    <svg class="hero__flourish" viewBox="0 0 600 40" aria-hidden="true">
+      <path id="flourish-path" d="M4 26C60 6 120 4 178 20c58 16 96 18 140 4 44-14 84-16 128-4 44 12 90 12 146-10"/>
+    </svg>
+
+    <div class="hero__couplet" id="hero-couplet" aria-live="polite">
+      <p class="hero__couplet-line" id="couplet-a"></p>
+      <p class="hero__couplet-line" id="couplet-b"></p>
+    </div>
+
+    <div class="hero__cta reveal" data-reveal="up" data-delay="240">
+      <a href="#diwan" class="btn btn--solid" data-cursor="btn"><span>दीवान खोलिए</span></a>
+      <button class="btn btn--ghost" id="hero-random" data-cursor="btn"><span>कोई भी कलाम</span></button>
+    </div>
+  </div>
+
+  <a href="#diwan" class="hero__scroll" data-cursor="link" aria-label="scroll">
+    <span class="hero__scroll-txt">नीचे</span>
+    <span class="hero__scroll-rail"><i></i></span>
+  </a>
+</section>
+
+<!-- ══════════════ marquee ══════════════ -->
+<section class="ticker" aria-hidden="true">
+  <div class="ticker__row" data-dir="1"><div class="ticker__track" id="track-1"></div></div>
+  <div class="ticker__row ticker__row--faint" data-dir="-1"><div class="ticker__track" id="track-2"></div></div>
+</section>
+
+<!-- ══════════════ diwan ══════════════ -->
+<section class="section" id="diwan">
+  <header class="section__head">
+    <p class="section__num reveal" data-reveal="up">०१ — दीवान</p>
+    <h2 class="section__title splitme reveal" data-reveal="mask">सारा कलाम</h2>
+    <p class="section__lede reveal" data-reveal="up" data-delay="120">
+      किताब का पूरा सरमाया, सफ़ा-ब-सफ़ा — जैसा छपा है वैसा। जो ग़ज़ल किताब में दो बार आई है
+      वो यहाँ भी दो बार है, अपने-अपने सफ़े के साथ।
+    </p>
+    <p class="note reveal" data-reveal="up" data-delay="180">
+      <b>मतन के बारे में</b> — मतन किताब का है, मशहूर “सही” पाठ का नहीं। जहाँ किताब का लफ़्ज़
+      मारूफ़ पाठ से अलग है, वहाँ किताब ही चली है (सफ़ा ०८ का “कितने ऐश उड़ाते होंगे” और
+      सफ़ा ३४ का “कितने ऐश से रहते होंगे” — दोनों मौजूद हैं)। स्कैन की टूटी इनकोडिंग,
+      जिसमें “दिल” का “ददि” और “ज़िंदगी” का “लजन्दगी” बन गया था, सिर्फ़ खोली गई है —
+      कोई लफ़्ज़ बदला, जोड़ा या “सुधारा” नहीं गया।
+    </p>
+  </header>
+
+  <div class="stats reveal" data-reveal="up">
+    <div class="stat"><b class="count" id="stat-ghazal">0</b><span>ग़ज़लें</span></div>
+    <div class="stat"><b class="count" id="stat-nazm">0</b><span>नज़्में · क़तए</span></div>
+    <div class="stat"><b class="count" id="stat-sher">0</b><span>शेर</span></div>
+    <div class="stat"><b class="count" id="stat-lines">0</b><span>मिस्रे</span></div>
+    <div class="stat"><b class="count" id="stat-pages">0</b><span>सफ़े</span></div>
+  </div>
+
+  <div class="controls reveal" data-reveal="up">
+    <div class="search" data-cursor="text">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input id="search" type="search" placeholder="कोई लफ़्ज़ ढूँढिए … ‘ख़ुशबू’, ‘तन्हाई’, ‘रंज’" autocomplete="off" spellcheck="false">
+      <button class="search__x" id="search-clear" aria-label="clear">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="chips" id="chips" role="tablist">
+      <span class="chips__pill" id="chips-pill" aria-hidden="true"></span>
+      <button class="chip is-active" data-kind="all" data-cursor="btn">सब</button>
+      <button class="chip" data-kind="ghazal" data-cursor="btn">ग़ज़ल</button>
+      <button class="chip" data-kind="nazm" data-cursor="btn">नज़्म</button>
+      <button class="chip" data-kind="qata" data-cursor="btn">क़ता</button>
+      <button class="chip" data-kind="sher" data-cursor="btn">शेर</button>
+    </div>
+    <button class="toggle" id="dup-toggle" data-cursor="btn" aria-pressed="false">
+      <span class="toggle__box"><i></i></span> मुकर्रर छुपाएँ
+    </button>
+    <p class="controls__count"><b id="result-count">0</b> कलाम</p>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>इस लफ़्ज़ का कोई निशान नहीं मिला।<br><span>कुछ और ढूँढिए।</span></p>
+</section>
+
+<!-- ══════════════ mehfil (quote theatre) ══════════════ -->
+<section class="section mehfil" id="mehfil">
+  <header class="section__head">
+    <p class="section__num reveal" data-reveal="up">०२ — महफ़िल</p>
+    <h2 class="section__title splitme reveal" data-reveal="mask">जो सतरें ठहर जाती हैं</h2>
+  </header>
+
+  <div class="mehfil__stage">
+    <div class="mehfil__card" id="mehfil-card" data-cursor="btn">
+      <div class="mehfil__face">
+        <span class="mehfil__quote">”</span>
+        <p class="mehfil__a"></p>
+        <p class="mehfil__b"></p>
+        <span class="mehfil__sign">— जॉन एलिया</span>
+      </div>
+      <button class="mehfil__next" id="mehfil-next" data-cursor="btn">
+      दूसरा शेर <svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+    </button>
+    </div>
+  </div>
+
+  <div class="floaters" aria-hidden="true" id="floaters"></div>
+</section>
+
+<!-- ══════════════ zaat / about ══════════════ -->
+<section class="section zaat" id="zaat">
+  <header class="section__head">
+    <p class="section__num reveal" data-reveal="up">०३ — ज़ात</p>
+    <h2 class="section__title splitme reveal" data-reveal="mask">वो जो अपने अंदर छुपा</h2>
+  </header>
+
+  <div class="zaat__grid">
+    <div class="zaat__prose reveal" data-reveal="up">
+      <p><span class="dropcap">जॉ</span>न एलिया — सय्यद हुसैन सिबतैन — अमरोहा में पैदा हुए और
+      कराची में ख़त्म हुए। उन्होंने ग़ज़ल को दरबार से उठाकर कमरे में ले आया: टूटा फ़र्नीचर,
+      बिखरे काग़ज़, मेज़ पर जमती गर्द, और एक आदमी जो अपने ही आप से रू-ब-रू होने से डरता है।</p>
+
+      <p>उनका लहजा नफ़ीस और बे-रहम दोनों है। वो अपने ऊपर वही ख़ंजर चलाते हैं जो दुनिया पर।
+      इसी वजह से उनका हर शेर एक इक़रार-ए-जुर्म है — और उसी वजह से हम सब उसमें अपना चेहरा
+      पहचान लेते हैं।</p>
+
+      <blockquote class="pull">
+        <span>अपना ख़ाका लगता हूँ<br>एक तमाशा लगता हूँ</span>
+      </blockquote>
+    </div>
+
+    <ol class="timeline">
+      <li class="reveal" data-reveal="up"><b>१९३१</b><span>अमरोहा में पैदाइश — इल्म ओ अदब से भरे घर में।</span></li>
+      <li class="reveal" data-reveal="up" data-delay="80"><b>१९५७</b><span>हिजरत — कराची, जहाँ शहर बदला मगर तन्हाई नहीं।</span></li>
+      <li class="reveal" data-reveal="up" data-delay="160"><b>१९९०</b><span>‘शायद’ — पहला मजमूआ, चालीस बरस की ता'ख़ीर के बाद।</span></li>
+      <li class="reveal" data-reveal="up" data-delay="240"><b>१९९७</b><span>‘यानी’ — फिर ‘गुमान’, ‘लेकिन’, ‘गोया’।</span></li>
+      <li class="reveal" data-reveal="up" data-delay="320"><b>२००२</b><span>८ नवम्बर — “कू-ए-जानाँ में सोग बरपा है”।</span></li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<!-- ══════════════ footer ══════════════ -->
+<footer class="foot">
+  <div class="foot__mark" aria-hidden="true">
+    <svg viewBox="0 0 320 90"><path id="sign-path" d="M18 62c22-34 40-46 52-36 12 10-6 40 8 44 14 4 26-22 34-40 8-18 18-22 22-10 4 12-8 40 4 44 12 4 24-16 30-30 6-14 16-18 20-8 4 10-6 32 6 36 12 4 30-14 42-38"/></svg>
+  </div>
+  <p class="foot__line">दिल की कहानियाँ बनीं कूचा-ब-कूचा कू-ब-कू</p>
+  <p class="foot__meta">
+    <span>सारा मतन किताब «जॉन एलिया» से — <b id="foot-count">0</b> कलाम, <b id="foot-lines">0</b> मिस्रे, <b id="foot-pages">0</b> सफ़े।</span>
+    <span class="foot__dot">·</span>
+    <span>सफ़ा ४९–५२ की नज़्म «दरख़्त-ए-ज़र्द» स्कैन में इस क़दर टूटी है कि उसे नक़ल नहीं किया गया।</span>
+    <span class="foot__dot">·</span>
+    <span>हाथ से लिखा गया — कोई लाइब्रेरी नहीं, सिर्फ़ HTML, CSS, JS।</span>
+  </p>
+  <button class="totop" id="totop" data-cursor="btn" aria-label="top">
+    <svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+</footer>
+
+<!-- ══════════════ reader ══════════════ -->
+<div class="reader" id="reader" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="reader__veil" id="reader-veil"></div>
+  <div class="reader__shell">
+    <article class="reader__paper" id="reader-paper">
+      <div class="reader__rail"><i id="reader-rail"></i></div>
+      <header class="reader__head">
+        <div class="reader__meta">
+          <span class="reader__kind" id="reader-kind">ग़ज़ल</span>
+          <span class="reader__page" id="reader-page"></span>
+          <span class="reader__dup" id="reader-dup" hidden>मुकर्रर</span>
+        </div>
+        <h3 class="reader__title" id="reader-title"></h3>
+      </header>
+      <div class="reader__body" id="reader-body"></div>
+      <footer class="reader__foot">
+        <button class="tbtn" id="reader-prev" data-cursor="btn">
+          <svg viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></svg> पिछला
+        </button>
+        <button class="tbtn" id="reader-copy" data-cursor="btn">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/></svg> नक़ल कीजिए
+        </button>
+        <button class="tbtn" id="reader-next" data-cursor="btn">
+          अगला <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </button>
+      </footer>
+      <button class="reader__close" id="reader-close" data-cursor="btn" aria-label="close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </article>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
