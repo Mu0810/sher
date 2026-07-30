@@ -160,6 +160,19 @@ body.no-cursor .cursor,body.no-cursor .cursor-dot{display:none}
 .nav__links a:hover{color:var(--tx)}
 .nav__links a:hover::after{width:100%}
 .nav__tools{display:flex;gap:.5rem}
+/* language switch */
+.langbtn{display:inline-flex;align-items:center;gap:.3rem;height:2.3rem;padding:0 .8rem;
+  border:1px solid var(--line);border-radius:999px;font-size:.78rem;letter-spacing:.04em;
+  color:var(--tx-faint);transition:.4s var(--ease)}
+.langbtn:hover{border-color:var(--gold);color:var(--tx)}
+.langbtn__sep{opacity:.4}
+.langbtn__hi,.langbtn__en{transition:color .35s}
+html[data-lang="hi"] .langbtn__hi,html[data-lang="en"] .langbtn__en{color:var(--gold)}
+/* English chrome reads better in the sans face */
+html[data-lang="en"] .card__kind,html[data-lang="en"] .chip{font-family:var(--f-ui);letter-spacing:.06em}
+html[data-lang="en"] .reader__kind{font-family:var(--f-ui);letter-spacing:.14em}
+html[data-lang="en"] .hero__eyebrow,html[data-lang="en"] .section__num{font-family:var(--f-lat);letter-spacing:.3em;text-transform:uppercase}
+
 .iconbtn{width:2.3rem;height:2.3rem;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:var(--tx-dim);transition:.4s var(--ease)}
 .iconbtn svg{width:1.05rem;height:1.05rem}
 .iconbtn:hover{color:var(--gold);border-color:var(--gold);transform:translateY(-2px) rotate(-8deg)}
@@ -172,13 +185,21 @@ html[data-theme="day"] #theme-btn .i-moon{display:none}
 .hero{min-height:100svh;display:grid;place-items:center;position:relative;padding:7rem var(--pad) 5rem;overflow:hidden}
 .hero__moon{
   position:absolute;top:5%;right:4%;width:clamp(7rem,19vw,15rem);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 40% 34%,#fffaf0 0%,#f6e2b4 24%,rgba(226,180,96,.42) 48%,rgba(217,168,78,.10) 66%,transparent 78%);
-  filter:blur(1px);opacity:.42;mix-blend-mode:screen;
+  /* a diffuse halo, not a disc: mix-blend-mode:screen + opaque mid stops
+     rendered this as a solid tan planet */
+  background:radial-gradient(circle at 42% 36%,
+    rgba(255,250,236,.50) 0%,
+    rgba(246,226,180,.20) 26%,
+    rgba(217,168,78,.07) 52%,
+    rgba(217,168,78,.02) 68%,
+    transparent 78%);
+  filter:blur(12px);opacity:.9;
   animation:moonBreathe 12s ease-in-out infinite;
 }
 html[data-theme="day"] .hero__moon{
-  background:radial-gradient(circle at 40% 34%,rgba(255,244,214,.95),rgba(224,182,96,.5) 34%,rgba(198,148,60,.16) 62%,transparent 78%);
-  mix-blend-mode:normal;opacity:.6;filter:blur(3px)}
+  background:radial-gradient(circle at 42% 36%,
+    rgba(255,238,196,.55) 0%,rgba(226,182,96,.24) 28%,rgba(198,148,60,.08) 54%,transparent 76%);
+  opacity:.95;filter:blur(14px)}
 .hero__glow{position:absolute;left:50%;top:55%;width:120vw;height:70vh;translate:-50% -50%;
   background:radial-gradient(ellipse at center,rgba(212,103,127,.09),transparent 60%);pointer-events:none}
 .hero__inner{position:relative;width:100%;max-width:var(--maxw);text-align:center}

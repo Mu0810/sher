@@ -48,6 +48,10 @@ Every piece carries its printed page number, so any line can be checked against 
 - Reader overlay: line-by-line staggered reveal, scroll-linked progress rail,
   `←`/`→` to walk the set, `Esc` to close, `/` to focus search, copy-to-clipboard
 - Live search across every मिस्रा, kind filters, मुकर्रर toggle
+- **Bilingual interface** — a `हिं / EN` switch in the header swaps only the chrome
+  (nav, labels, buttons, notes, timeline, numerals: `१६९` ⇄ `169`, `सफ़ा ०८` ⇄ `p. 8`).
+  **The poetry is never translated or transliterated** — every ghazal, nazm and sher stays
+  exactly as the book prints it, in both modes. Choice is persisted.
 - Night (ink) / day (parchment) themes, persisted
 - Full `prefers-reduced-motion` fallback; touch devices drop cursor and tilt
 
@@ -66,12 +70,22 @@ Every piece carries its printed page number, so any line can be checked against 
 ## Structure
 
 ```
-index.html          — markup
+index.html          — markup, with data-i18n hooks on every interface string
 css/style.css       — design system, layout, components
 css/animate.css     — keyframes, scroll reveals, reduced-motion
 js/data.js          — the book's text + editorial policy in the header
+js/i18n.js          — hi/en interface dictionary (no poetry in it)
 js/motion.js        — canvas, cursor, scroll engine, split text, tilt, marquee
-js/app.js           — render, filters, search, reader, theme
+js/app.js           — render, filters, search, reader, theme, language
+```
+
+Interface strings are marked up declaratively, so adding a third language means adding one
+block to `js/i18n.js` and nothing else:
+
+```html
+<span data-i18n="stat.pages">सफ़े</span>
+<input data-i18n-ph="c.search">
+<p data-i18n-html="d.note"></p>
 ```
 
 Data shape — one renderer handles every kind:

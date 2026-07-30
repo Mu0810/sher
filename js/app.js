@@ -13,11 +13,17 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  var KIND_LABEL = { ghazal: 'ग़ज़ल', nazm: 'नज़्म', qata: 'क़ता', sher: 'शेर' };
-  var DEV = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
-  function dev(n) { return String(n).split('').map(function (d) { return DEV[+d]; }).join(''); }
+  /* ── language ────────────────────────────────────────────────────
+     Only the interface is translated. Poetry is never touched: KALAAM
+     is rendered verbatim in both modes. */
+  var LANG = 'hi';
+  function T(k) { return window.I18N.t(LANG, k); }
+  function num(n) { return window.I18N.num(LANG, n); }
+  var dev = num;                                  // numerals follow the language
+  function kindLabel(k) { return T('kind.' + k); }
 
   var state = { kind: 'all', q: '', hideDup: false, list: [], openIndex: -1 };
+  var syncPill = function () { };                 // set up in controls()
 
   /* =================================================================
      PRELOADER
@@ -131,18 +137,18 @@
   function cardHTML(p, n) {
     var second = (p.blocks[0] && p.blocks[0][1]) ? p.blocks[0][1] : '';
     var units = p.blocks.length;
-    var unitWord = (p.kind === 'ghazal' || p.kind === 'sher') ? 'शेर' : 'बंद';
+    var unitWord = (p.kind === 'ghazal' || p.kind === 'sher') ? T('unit.sher') : T('unit.band');
     return '<article class="card card--' + p.kind + (p.dup ? ' is-dup' : '') + '" data-id="' + p.id + '" data-cursor="card" tabindex="0" role="button">' +
       '<div class="card__top">' +
-        '<span class="card__kind">' + (KIND_LABEL[p.kind] || p.kind) + '</span>' +
-        (p.dup ? '<span class="card__dup" title="किताब में दोबारा छपी है">मुकर्रर</span>' : '') +
-        '<span class="card__no">सफ़ा ' + dev(p.page) + '</span>' +
+        '<span class="card__kind">' + kindLabel(p.kind) + '</span>' +
+        (p.dup ? '<span class="card__dup" title="' + T('r.dupTitle') + '">' + T('r.dup') + '</span>' : '') +
+        '<span class="card__no">' + T('r.page') + ' ' + num(p.page) + '</span>' +
       '</div>' +
       '<h3 class="card__title">' + p.title + '</h3>' +
       (second ? '<p class="card__second">' + second + '</p>' : '') +
       '<div class="card__foot">' +
-        '<span>' + dev(units) + ' ' + unitWord + '</span>' +
-        '<span class="card__open">पढ़िए <svg viewBox="0 0 24 24" width="13" height="13"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>' +
+        '<span>' + num(units) + ' ' + unitWord + '</span>' +
+        '<span class="card__open">' + T('card.open') + ' <svg viewBox="0 0 24 24" width="13" height="13"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>' +
       '</div>' +
     '</article>';
   }
@@ -206,7 +212,8 @@
         fadeThenRender();
       });
     });
-    // pill needs layout; run after fonts settle
+    // pill needs layout; run after fonts settle — and again on language change
+    syncPill = sync;
     setTimeout(sync, 60);
     window.addEventListener('resize', sync, { passive: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
@@ -228,7 +235,7 @@
       dupBtn.classList.toggle('is-on', state.hideDup);
       dupBtn.setAttribute('aria-pressed', String(state.hideDup));
       fadeThenRender();
-      toast(state.hideDup ? 'किताब की दोहराई हुई ग़ज़लें छुपा दीं' : 'मुकर्रर कलाम वापस आ गए');
+      toast(T(state.hideDup ? 'toast.dupOn' : 'toast.dupOff'));
     });
   }
 
@@ -269,8 +276,9 @@
   }
 
   function paint(p) {
-    reader.kind.textContent = KIND_LABEL[p.kind] || p.kind;
-    reader.page.textContent = 'सफ़ा ' + dev(p.page);
+    reader.kind.textContent = kindLabel(p.kind);
+    reader.page.textContent = T('r.page') + ' ' + num(p.page);
+    reader.dup.textContent = T('r.dup');
     reader.dup.hidden = !p.dup;
     reader.title.textContent = p.title;
     var html = '';
@@ -325,7 +333,7 @@
     var p = state.list[state.openIndex] || ALL[0];
     if (!p) return;
     var txt = p.blocks.map(function (b) { return b.join('\n'); }).join('\n\n') + '\n\n— जॉन एलिया';
-    var done = function () { toast('कलाम नक़ल हो गया'); };
+    var done = function () { toast(T('toast.copy')); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(done, fallback);
     } else fallback();
@@ -334,7 +342,7 @@
       var ta = document.createElement('textarea');
       ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) { toast('नक़ल नहीं हो सका'); }
+      try { document.execCommand('copy'); done(); } catch (e) { toast(T('toast.copyfail')); }
       document.body.removeChild(ta);
     }
   }
@@ -390,7 +398,75 @@
       var next = root.getAttribute('data-theme') === 'day' ? 'night' : 'day';
       root.setAttribute('data-theme', next);
       try { localStorage.setItem('jaun-theme', next); } catch (e) { }
-      toast(next === 'day' ? 'दिन की रौशनी' : 'रात का सफ़ा');
+      toast(T(next === 'day' ? 'toast.day' : 'toast.night'));
+    });
+  }
+
+  /* =================================================================
+     LANGUAGE — swaps interface strings only, never the poetry
+     ================================================================= */
+  function applyLang(lang, announce) {
+    LANG = (lang === 'en') ? 'en' : 'hi';
+    document.documentElement.setAttribute('lang', LANG);
+    document.documentElement.setAttribute('data-lang', LANG);
+    MO.format = num;                                     // counters follow the numerals
+
+    $$('[data-i18n]').forEach(function (el) { el.textContent = T(el.getAttribute('data-i18n')); });
+    $$('[data-i18n-html]').forEach(function (el) { el.innerHTML = T(el.getAttribute('data-i18n-html')); });
+    $$('[data-i18n-ph]').forEach(function (el) { el.placeholder = T(el.getAttribute('data-i18n-ph')); });
+    $$('[data-i18n-title]').forEach(function (el) { el.title = T(el.getAttribute('data-i18n-title')); });
+    $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', T(el.getAttribute('data-i18n-aria'))); });
+
+    /* hero title: swap the source text, then replay the cluster reveal */
+    var title = $('#hero-title');
+    $$('.line', title).forEach(function (ln) {
+      var k = ln.getAttribute('data-i18n-text');
+      if (k) ln.setAttribute('data-text', T(k));
+    });
+    MO.splitHero(title);
+    $$('.hero__title .ch').forEach(function (c) { c.classList.add('in'); });
+
+    /* section headings are word-split for the mask animation — rebuild them */
+    $$('.splitme').forEach(function (h) {
+      h.textContent = T(h.getAttribute('data-i18n'));
+      delete h.dataset.split;
+      MO.splitWords(h);
+      h.classList.add('is-in');
+    });
+
+    /* the reader's labels sit in the DOM before it is ever painted — translate
+       them now so a language switch never leaves a stale word behind */
+    if (reader.dup) reader.dup.textContent = T('r.dup');
+    if (reader.kind && state.openIndex < 0) reader.kind.textContent = kindLabel('ghazal');
+
+    /* numbers already on screen */
+    setStat('#stat-ghazal', STATS.ghazal); setStat('#stat-nazm', STATS.nazmqata);
+    setStat('#stat-sher', STATS.sher); setStat('#stat-lines', STATS.lines);
+    setStat('#stat-pages', STATS.pages);
+    setStat('#foot-count', STATS.total); setStat('#foot-lines', STATS.lines);
+    setStat('#foot-pages', STATS.pages);
+
+    render(false);                                       // kind labels + page badges
+    syncPill();                                          // chip widths changed
+    if (reader.el && reader.el.classList.contains('is-open') && state.openIndex > -1) {
+      paint(state.list[state.openIndex]);
+    }
+    if (announce) toast(T('toast.lang'));
+  }
+
+  function setStat(sel, v) {
+    var el = $(sel);
+    if (el && el.textContent !== '0') el.textContent = num(v || 0);
+  }
+
+  function language() {
+    var saved = null;
+    try { saved = localStorage.getItem('jaun-lang'); } catch (e) { }
+    applyLang(saved === 'en' ? 'en' : 'hi', false);
+    $('#lang-btn').addEventListener('click', function () {
+      var next = LANG === 'en' ? 'hi' : 'en';
+      try { localStorage.setItem('jaun-lang', next); } catch (e) { }
+      applyLang(next, true);
     });
   }
 
@@ -429,6 +505,7 @@
     initReader();
     mehfil();
     theme();
+    language();          // after controls() and initReader(): it re-renders both
     stats();
     misc();
     preloader();

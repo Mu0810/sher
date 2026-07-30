@@ -299,15 +299,19 @@
     return MO.dev(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
   }
 
+  /* app.js overrides this so counters follow the chosen language's numerals */
+  MO.format = grouped;
+
   MO.countUp = function (el, to, dur) {
     if (!el) return;
-    if (REDUCED) { el.textContent = grouped(to); return; }
+    var fmt = MO.format || grouped;
+    if (REDUCED) { el.textContent = fmt(to); return; }
     var t0 = null; dur = dur || 1500;
     function step(t) {
       if (!t0) t0 = t;
       var p = clamp((t - t0) / dur, 0, 1);
       var e = 1 - Math.pow(1 - p, 3);
-      el.textContent = grouped(Math.round(to * e));
+      el.textContent = fmt(Math.round(to * e));
       if (p < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);

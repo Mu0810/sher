@@ -19,9 +19,11 @@
 @keyframes fadeIn{to{opacity:1}}
 @keyframes lineIn{from{opacity:0;transform:translateY(16px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes lineOut{to{opacity:0;transform:translateY(-14px);filter:blur(6px)}}
+/* transform only — setting opacity here would override .hero__moon's own,
+   which is what makes the moon a heavy tan ball instead of a glow */
 @keyframes moonBreathe{
-  0%,100%{transform:translateY(0) scale(1);opacity:.5}
-  50%{transform:translateY(-18px) scale(1.05);opacity:.72}
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-18px) scale(1.04)}
 }
 @keyframes railRun{
   0%{transform:translateY(-110%)}
